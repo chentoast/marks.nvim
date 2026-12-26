@@ -107,7 +107,14 @@ function Mark:delete_mark(mark, clear)
   buffer.placed_marks[mark] = nil
 
   if clear then
-    vim.cmd("delmark " .. mark)
+    if mark == "'" or mark == "`" then
+      -- :delmarks rejects both names for the previous-context mark.
+      if a.nvim_buf_del_mark then
+        a.nvim_buf_del_mark(bufnr, mark)
+      end
+    else
+      vim.cmd("delmark " .. (mark == '"' and '\\"' or mark))
+    end
   end
 
   if self.opt.force_write_shada then
